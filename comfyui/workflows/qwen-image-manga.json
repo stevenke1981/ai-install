@@ -1,0 +1,365 @@
+{
+  "id": "68375b17-c65d-48e6-9943-aa696c511604",
+  "revision": 0,
+  "last_node_id": 128,
+  "last_link_id": 268,
+  "nodes": [
+    {
+      "id": 127,
+      "type": "Note",
+      "pos": [450, -1200],
+      "size": [580, 200],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "text": "📖 Qwen-Image 多格漫畫 Workflow (v1.1)\n預設解析度：768×1024（直式，低 VRAM 安全值）| Steps=4 | CFG=1.0\nLoRA：Qwen-Image-Lightning-4steps-V1.0.safetensors (strength=1.0)\nUNET：qwen-image-Q4_K_M.gguf | Batch=1\n\n💡 提示詞關鍵：在每格描述中重複角色特徵（同一髮型/服裝/臉孔）\n⬆️ 高品質版：UNET→Q5_K_M + LoRA→8steps + 解析度→1024×1536 或 1536×2048\n🎨 進階分格：ComfyUI Manager 搜尋安裝 bmad4ever/comfyui_panels\n🔄 角色一致性：先生成單格人物 → 再透過 Image-Edit 模式轉多格漫畫\n⚠️ 低 VRAM：ComfyUI 啟動加 --lowvram；調低解析度至 512×768 可測試"
+      },
+      "widgets_values": [
+        "📖 Qwen-Image 多格漫畫 Workflow (v1.1)\n預設解析度：768×1024（直式，低 VRAM 安全值）| Steps=4 | CFG=1.0\nLoRA：Qwen-Image-Lightning-4steps-V1.0.safetensors (strength=1.0)\nUNET：qwen-image-Q4_K_M.gguf | Batch=1\n\n💡 提示詞關鍵：在每格描述中重複角色特徵（同一髮型/服裝/臉孔）\n⬆️ 高品質版：UNET→Q5_K_M + LoRA→8steps + 解析度→1024×1536 或 1536×2048\n🎨 進階分格：ComfyUI Manager 搜尋安裝 bmad4ever/comfyui_panels\n🔄 角色一致性：先生成單格人物 → 再透過 Image-Edit 模式轉多格漫畫\n⚠️ 低 VRAM：ComfyUI 啟動加 --lowvram；調低解析度至 512×768 可測試"
+      ]
+    },
+    {
+      "id": 94,
+      "type": "VAELoader",
+      "pos": [800, -870],
+      "size": [300, 60],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 0,
+          "links": [241]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": ["qwen_image_vae.safetensors"]
+    },
+    {
+      "id": 96,
+      "type": "CLIPLoader",
+      "pos": [100, -750],
+      "size": [300, 106],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 0,
+          "links": [235, 243]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": ["qwen_2.5_vl_7b.safetensors", "qwen_image", "default"]
+    },
+    {
+      "id": 125,
+      "type": "CLIPLoaderGGUF",
+      "pos": [100, -590],
+      "size": [300, 82],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoaderGGUF"
+      },
+      "widgets_values": ["qwen_2.5_vl_7b.safetensors", "qwen_image"]
+    },
+    {
+      "id": 97,
+      "type": "EmptyHunyuanLatentVideo",
+      "pos": [460, -480],
+      "size": [240, 130],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [239]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyHunyuanLatentVideo"
+      },
+      "widgets_values": [768, 1024, 1, 1]
+    },
+    {
+      "id": 93,
+      "type": "CLIPTextEncode",
+      "pos": [460, -610],
+      "size": [300, 150],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 235
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [238]
+        }
+      ],
+      "title": "Negative Prompt — 漫畫",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": ["blurry text, deformed panels, overlapping speech bubbles, broken panel borders, messy layout, bad anatomy, inconsistent character appearance, different face between panels, low quality, watermark, jpeg artifacts, duplicate heads, morphed faces, ugly, poorly drawn hands, extra limbs, multiple art styles"]
+    },
+    {
+      "id": 100,
+      "type": "CLIPTextEncode",
+      "pos": [460, -820],
+      "size": [300, 200],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 243
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [237]
+        }
+      ],
+      "title": "Positive Prompt — 漫畫劇本",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": ["A professional manga comic page with 4 panels in a 2x2 grid layout. Thick black border lines on white background clearly separate each panel. All 4 panels feature the SAME consistent character: cute 20-year-old East Asian girl, black shoulder-length hair with small hair clips, white school sailor uniform, bright expressive brown eyes — identical appearance in every single panel. Panel 1 (top-left): girl smiling brightly in a sunny classroom, round white speech bubble with black outline and black text reading 'Let us study hard today!'. Panel 2 (top-right): same girl writing homework at desk with focused concentrated expression, thought bubble saying 'This problem is so hard...'. Panel 3 (bottom-left): a cheerful friend appears beside her, both girls smiling warmly and pointing at the textbook together, speech bubble 'Let us do our best together!'. Panel 4 (bottom-right): both girls high-fiving joyfully after finishing homework, big happy smiles, speech bubble 'We did it!'. Consistent character design across all 4 panels: same face structure, hairstyle, eye shape, uniform. Clean anime art style, vibrant colors, professional manga layout, expressive emotional faces, crisp clean linework, 8K quality"]
+    },
+    {
+      "id": 124,
+      "type": "UnetLoaderGGUF",
+      "pos": [350, -870],
+      "size": [350, 70],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [266]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UnetLoaderGGUF"
+      },
+      "widgets_values": ["qwen-image-Q4_K_M.gguf"]
+    },
+    {
+      "id": 126,
+      "type": "LoraLoaderModelOnly",
+      "pos": [740, -1000],
+      "size": [350, 82],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 266
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [267]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": ["Qwen-Image-Lightning-4steps-V1.0.safetensors", 1.0]
+    },
+    {
+      "id": 95,
+      "type": "KSampler",
+      "pos": [800, -770],
+      "size": [300, 474],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 267
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 237
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 238
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 239
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [240]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [42, "randomize", 4, 1.0, "euler", "simple", 1.0]
+    },
+    {
+      "id": 98,
+      "type": "VAEDecode",
+      "pos": [1130, -770],
+      "size": [140, 50],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 240
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 241
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [244, 268]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 102,
+      "type": "PreviewImage",
+      "pos": [1300, -700],
+      "size": [800, 600],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 244
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 128,
+      "type": "SaveImage",
+      "pos": [1300, -1080],
+      "size": [420, 120],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 268
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": ["manga-output"]
+    }
+  ],
+  "links": [
+    [235, 96, 0, 93, 0, "CLIP"],
+    [237, 100, 0, 95, 1, "CONDITIONING"],
+    [238, 93, 0, 95, 2, "CONDITIONING"],
+    [239, 97, 0, 95, 3, "LATENT"],
+    [240, 95, 0, 98, 0, "LATENT"],
+    [241, 94, 0, 98, 1, "VAE"],
+    [243, 96, 0, 100, 0, "CLIP"],
+    [244, 98, 0, 102, 0, "IMAGE"],
+    [266, 124, 0, 126, 0, "MODEL"],
+    [267, 126, 0, 95, 0, "MODEL"],
+    [268, 98, 0, 128, 0, "IMAGE"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1.0,
+      "offset": [-38.47984392229094, 1078.759264157115]
+    },
+    "frontendVersion": "1.23.4",
+    "groupNodes": {}
+  },
+  "version": 0.4
+}

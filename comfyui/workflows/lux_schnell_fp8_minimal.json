@@ -1,0 +1,132 @@
+{
+  "last_node_id": 999,
+  "last_link_id": 999,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [50, 50],
+      "size": [320, 160],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "outputs": [
+        { "name": "MODEL", "type": "MODEL", "links": [1] },
+        { "name": "CLIP", "type": "CLIP", "links": [2] },
+        { "name": "VAE", "type": "VAE", "links": [3] }
+      ],
+      "properties": { "Node name for S&R": "CheckpointLoaderSimple" },
+      "widgets_values": ["flux1-schnell-fp8.safetensors"]
+    },
+    {
+      "id": 2,
+      "type": "CLIPTextEncode",
+      "pos": [400, 50],
+      "size": [350, 160],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [{ "name": "clip", "type": "CLIP", "link": 2 }],
+      "outputs": [{ "name": "CONDITIONING", "type": "CONDITIONING", "links": [4] }],
+      "properties": { "Node name for S&R": "CLIPTextEncode" },
+      "widgets_values": ["photorealistic portrait of a young woman, natural skin texture with visible pores and subtle imperfections, matte skin, realistic skin details, soft natural lighting, no plastic shine, no waxy skin, highly detailed face, cinematic photography"]
+    },
+    {
+      "id": 8,
+      "type": "CLIPTextEncode",
+      "pos": [400, 250],
+      "size": [350, 160],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [{ "name": "clip", "type": "CLIP", "link": 2 }],
+      "outputs": [{ "name": "CONDITIONING", "type": "CONDITIONING", "links": [8] }],
+      "properties": { "Node name for S&R": "CLIPTextEncode" },
+      "widgets_values": ["blurry, low quality, deformed, plastic skin, waxy skin, glossy skin, artifacts, ugly, mutated hands, extra limbs, bad anatomy, watermark, text"]
+    },
+    {
+      "id": 3,
+      "type": "EmptyLatentImage",
+      "pos": [780, 50],
+      "size": [280, 160],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "outputs": [{ "name": "LATENT", "type": "LATENT", "links": [5] }],
+      "properties": { "Node name for S&R": "EmptyLatentImage" },
+      "widgets_values": [1024, 1024, 1]
+    },
+    {
+      "id": 4,
+      "type": "KSampler",
+      "pos": [1090, 50],
+      "size": [320, 420],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        { "name": "model", "type": "MODEL", "link": 1 },
+        { "name": "positive", "type": "CONDITIONING", "link": 4 },
+        { "name": "negative", "type": "CONDITIONING", "link": 8 },
+        { "name": "latent_image", "type": "LATENT", "link": 5 }
+      ],
+      "outputs": [{ "name": "LATENT", "type": "LATENT", "links": [6] }],
+      "properties": { "Node name for S&R": "KSampler" },
+      "widgets_values": [123456789, "fixed", 6, 1.0, "euler", "simple", 1.0]
+    },
+    {
+      "id": 5,
+      "type": "VAEDecode",
+      "pos": [1430, 50],
+      "size": [280, 160],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        { "name": "samples", "type": "LATENT", "link": 6 },
+        { "name": "vae", "type": "VAE", "link": 3 }
+      ],
+      "outputs": [{ "name": "IMAGE", "type": "IMAGE", "links": [7] }],
+      "properties": { "Node name for S&R": "VAEDecode" }
+    },
+    {
+      "id": 6,
+      "type": "SaveImage",
+      "pos": [1740, 50],
+      "size": [280, 160],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [{ "name": "images", "type": "IMAGE", "link": 7 }],
+      "properties": { "Node name for S&R": "SaveImage" },
+      "widgets_values": ["Flux_Schnell_FP8_Negative"]
+    },
+    {
+      "id": 7,
+      "type": "PreviewImage",
+      "pos": [1430, 250],
+      "size": [280, 160],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [{ "name": "images", "type": "IMAGE", "link": 7 }],
+      "properties": { "Node name for S&R": "PreviewImage" }
+    }
+  ],
+  "links": [
+    [1, 1, 0, 4, 0, "MODEL"],
+    [2, 1, 1, 2, 0, "CLIP"],
+    [2, 1, 1, 8, 0, "CLIP"],
+    [3, 1, 2, 5, 1, "VAE"],
+    [4, 2, 0, 4, 1, "CONDITIONING"],
+    [5, 3, 0, 4, 3, "LATENT"],
+    [6, 4, 0, 5, 0, "LATENT"],
+    [7, 5, 0, 6, 0, "IMAGE"],
+    [7, 5, 0, 7, 0, "IMAGE"],
+    [8, 8, 0, 4, 2, "CONDITIONING"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

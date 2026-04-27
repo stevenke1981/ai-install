@@ -320,16 +320,19 @@ fn_download_model() {
 
     # 推薦模型清單（格式："顯示名稱|HF-Repo|建議檔名(部分比對)|最低VRAM_MB|說明"）
     declare -a MODEL_LIST=(
-        # ── Gemma-4 系列（Google，支援 Vision 圖片輸入）─────────────────────────────
-        "Gemma-4-E4B 官方 ✨Vision 小模型|unsloth/gemma-4-E4B-it-GGUF|Q4_K_M.gguf|3000|官方 4B Vision，3GB VRAM 全載，速度最快，看圖超強"
-        "Gemma-4-E4B bartowski Q4 ✨備選量化|bartowski/gemma-4-E4B-it-GGUF|Q4_K_M.gguf|3000|bartowski 量化版，穩定可靠，含 mmproj"
-        "Gemma-4-E4B OBLITERATED 🎭無審查Vision|OBLITERATUS/gemma-4-E4B-it-OBLITERATED-GGUF|gemma-4-E4B-it-OBLITERATED-Q4_K_M.gguf|3500|Gemma-4 完全無審查，創意最強，3.5GB 全載"
+        # ── Gemma-4 E4B（4B 高效，Vision，≈3-4GB）──────────────────────────────────
+        "Gemma-4-E4B 官方 ✨Vision 小模型|unsloth/gemma-4-E4B-it-GGUF|Q4_K_M.gguf|3000|官方 4B Vision，3GB VRAM 全載，速度最快"
         "Gemma-4-E4B IQ4_NL 🗜️極致壓縮|unsloth/gemma-4-E4B-it-GGUF|IQ4_NL.gguf|2800|最小 4B 量化，2.8GB VRAM，品質仍優"
-        "Gemma-4-27B 官方 ✨Vision 大模型|unsloth/gemma-4-27b-it-GGUF|Q4_K_M.gguf|16000|官方 27B Vision，支援圖片，需 CPU 分層"
-        "Gemma-4-27B UD-Q4 ★最佳量化|unsloth/gemma-4-27b-it-GGUF|UD-Q4_K_XL|17000|Unsloth Dynamic 最佳量化，品質 > Q4_K_M"
-        "Gemma-4-27B UD-Q2 🗜️輕量版|unsloth/gemma-4-27b-it-GGUF|UD-Q2_K_XL|10000|超輕量 27B，10GB VRAM 可全載，有損量化"
-        "Gemma-4-27B bartowski Q4 ✨備選|bartowski/gemma-4-27b-it-GGUF|Q4_K_M.gguf|16000|bartowski 量化，穩定替代，含 Vision mmproj"
-        "Gemma-4-27B OBLITERATED 🔥無審查Vision|OBLITERATUS/gemma-4-27b-it-OBLITERATED-GGUF|gemma-4-27b-it-OBLITERATED-Q4_K_M.gguf|16000|27B 完全無審查，Vision 超強，創意無限制"
+        "Gemma-4-E4B OBLITERATED 🎭無審查(Abiray)|Abiray/gemma-4-E4B-it-OBLITERATED-GGUF|Q4_K_M.gguf|3500|OBLITERATED 無審查 Vision，確認可下載"
+        "Gemma-4-E4B OBLITERATED 🎭無審查(mradermacher)|mradermacher/gemma-4-E4B-it-OBLITERATED-GGUF|Q4_K_M.gguf|3500|mradermacher 多量化選擇"
+        "Gemma-4-E4B HauhauCS 🔥Aggressive無審查|HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive||3000|HauhauCS 積極無審查，中文強"
+        "Gemma-4-E4B TrevorJS 🔥無審查|TrevorJS/gemma-4-E4B-it-uncensored-GGUF||3000|TrevorJS abliteration 無審查"
+        # ── Gemma-4 26B-A4B（26B MoE，Vision，≈8-14GB，需 CPU 分層）─────────────────
+        "Gemma-4-26B-A4B 官方 ✨MoE Vision|unsloth/gemma-4-26B-A4B-it-GGUF|Q4_K_M.gguf|8000|官方 26B MoE Vision，-ot ffn_exps=CPU 分層"
+        "Gemma-4-26B-A4B UD-Q4 ★最佳量化|unsloth/gemma-4-26B-A4B-it-GGUF|UD-Q4_K_XL|9000|Unsloth Dynamic 最佳，MoE Expert 分層"
+        "Gemma-4-26B-A4B TrevorJS 🔥無審查MoE|TrevorJS/gemma-4-26B-A4B-it-uncensored-GGUF|Q4_K_M.gguf|8000|26B MoE 無審查，Expert-Granular Abliteration"
+        # ── Gemma-4 31B（31B Dense，≈17-19GB，需大量 CPU 分層）──────────────────────
+        "Gemma-4-31B bartowski 官方|bartowski/google_gemma-4-31B-it-GGUF|Q4_K_M.gguf|18000|bartowski 31B Dense，需 CPU 大幅分層"
         # ── Qwen3.6 系列（阿里，MoE+DeltaNet+Vision，--reasoning 思考模式）──────────
         "Qwen3.6-27B UD-Q4 ✨官方Dense Vision|unsloth/Qwen3.6-27B-GGUF|UD-Q4_K_XL|18000|Dense 27B Vision，中文最強，--reasoning on/off"
         "Qwen3.6-27B UD-Q2 🗜️輕量版|unsloth/Qwen3.6-27B-GGUF|UD-Q2_K_XL|10000|超輕量 27B，10GB 全載，中文能力仍強"
@@ -1314,11 +1317,11 @@ fn_hwinfo() {
     echo ""
     echo -e "  ${BOLD}推薦模型（依 VRAM）：${NC}"
     if (( GPU_VRAM_MB >= 16000 )); then
-        ok "≥ 16GB：Gemma-4-27B Q4_K_M / Qwen3.6-27B UD-Q4 全 GPU + Vision"
+        ok "≥ 16GB：Gemma-4-26B-A4B Q4_K_M / Qwen3.6-27B UD-Q4 全 GPU + Vision"
         ok "≥ 16GB：Qwen3.5-35B-A3B MoE 全 GPU 可能無需分層"
     elif (( GPU_VRAM_MB >= 10000 )); then
         ok "10–16GB：Qwen3.5-14B Q5_K_M 全 GPU"
-        ok "10–16GB：Gemma-4-27B UD-Q2 / Qwen3.6-27B UD-Q2 全 GPU"
+        ok "10–16GB：Gemma-4-26B-A4B UD-Q2 / Qwen3.6-27B UD-Q2 全 GPU"
         info "10–16GB：Gemma-4-E4B（任意量化）全 GPU + Vision 輕鬆跑"
     elif (( GPU_VRAM_MB >= 6500 )); then
         ok "7–10GB：Qwen3.5-9B Q5_K_M 全 GPU（中文首選）"

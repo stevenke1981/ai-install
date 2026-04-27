@@ -220,17 +220,19 @@ declare -a MODEL_CATALOG=(
     "9 |[未審查]  HauhauCS Aggressive IQ3_M  輕量  (~15GB)|HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive|*IQ3_M*.gguf |mmproj-Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-f16.gguf|moe|15|40|"
     "A |[未審查+] LuffyTheFox Wasserstein Q4_K_P  (~23GB)|LuffyTheFox/Qwen3.6-35B-A3B-Uncensored-Wasserstein-GGUF|*Q4_K_P*.gguf|mmproj-Qwen3.6-35B-A3B-Uncensored.f16.gguf|moe|23|40|"
     "B |[未審查]  Heretic (llmfan46)  Q4_K_M      (~21GB)|llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-GGUF|*Q4_K_M*.gguf|Qwen3.6-35B-A3B-mmproj-BF16.gguf|moe|21|40|"
-    # ── Gemma-4 系列（Google，Dense，支援 Vision，TQ 長上下文效益顯著）──────────
-    "C |[官方] Gemma-4-27B UD-Q4_K_XL ★推薦 (~17GB)|unsloth/gemma-4-27b-it-GGUF|*UD-Q4_K_XL*.gguf|mmproj-BF16.gguf|dense|17|46|"
-    "D |[官方] Gemma-4-27B Q4_K_M      通用  (~16GB)|unsloth/gemma-4-27b-it-GGUF|*Q4_K_M*.gguf    |mmproj-BF16.gguf|dense|16|46|"
-    "E |[官方] Gemma-4-27B UD-Q2_K_XL  輕量  (~10GB)|unsloth/gemma-4-27b-it-GGUF|*UD-Q2_K_XL*.gguf|mmproj-BF16.gguf|dense|10|46|"
-    "F |[未審查★] Gemma-4-27B OBLITERATED Q4_K_M (~16GB)|OBLITERATUS/gemma-4-27b-it-OBLITERATED-GGUF|*Q4_K_M*.gguf||dense|16|46|"
+    # ── Gemma-4 26B-A4B（Google MoE，Vision，TQ 長上下文效益顯著）────────────
+    "C |[官方] Gemma-4-26B-A4B UD-Q4_K_XL ★推薦 (~17GB)|unsloth/gemma-4-26B-A4B-it-GGUF|*UD-Q4_K_XL*.gguf|mmproj-BF16.gguf|moe|17|46|"
+    "D |[官方] Gemma-4-26B-A4B Q4_K_M      通用  (~16GB)|unsloth/gemma-4-26B-A4B-it-GGUF|*Q4_K_M*.gguf    |mmproj-BF16.gguf|moe|16|46|"
+    "E |[官方] Gemma-4-26B-A4B UD-Q2_K_XL  輕量  (~10GB)|unsloth/gemma-4-26B-A4B-it-GGUF|*UD-Q2_K_XL*.gguf|mmproj-BF16.gguf|moe|10|46|"
+    "F |[未審查★] Gemma-4-26B-A4B uncensored Q4_K_M (~16GB)|TrevorJS/gemma-4-26B-A4B-it-uncensored-GGUF|*Q4_K_M*.gguf||moe|16|46|"
+    # ── Gemma-4 E4B（4B 高效，Vision）──────────────────────────────────────
     "G |[官方] Gemma-4-E4B UD-Q4_K_XL  ★推薦  (~4GB)|unsloth/gemma-4-E4B-it-GGUF|*UD-Q4_K_XL*.gguf|mmproj-BF16.gguf|dense|4|18|"
     "H |[官方] Gemma-4-E4B Q4_K_M       通用   (~4GB)|unsloth/gemma-4-E4B-it-GGUF|*Q4_K_M*.gguf    |mmproj-BF16.gguf|dense|4|18|"
     "I |[官方] Gemma-4-E4B IQ4_NL       極輕   (~3GB)|unsloth/gemma-4-E4B-it-GGUF|*IQ4_NL*.gguf    |mmproj-BF16.gguf|dense|3|18|"
-    "J |[未審查★] Gemma-4-E4B OBLITERATED Q4_K_M (~4GB)|OBLITERATUS/gemma-4-E4B-it-OBLITERATED-GGUF|*Q4_K_M*.gguf||dense|4|18|"
-    "K |[備選] bartowski Gemma-4-27B Q4_K_M   (~16GB)|bartowski/gemma-4-27b-it-GGUF|*Q4_K_M*.gguf|mmproj-gemma-4-27b*.gguf|dense|16|46|"
-    "L |[備選] bartowski Gemma-4-E4B Q4_K_M    (~4GB)|bartowski/gemma-4-E4B-it-GGUF|*Q4_K_M*.gguf|mmproj-gemma-4-E4B*.gguf|dense|4|18|"
+    "J |[未審查★] Gemma-4-E4B OBLITERATED Q4_K_M (~4GB)|Abiray/gemma-4-E4B-it-OBLITERATED-GGUF|*Q4_K_M*.gguf||dense|4|18|"
+    # ── Gemma-4 31B（31B Dense，≈17-19GB）──────────────────────────────────
+    "K |[備選] bartowski Gemma-4-31B Q4_K_M   (~19GB)|bartowski/google_gemma-4-31B-it-GGUF|*Q4_K_M*.gguf|mmproj-google_gemma-4-31B*.gguf|dense|19|46|"
+    "L |[未審查★] TrevorJS Gemma-4-E4B uncensored Q4_K_M (~4GB)|TrevorJS/gemma-4-E4B-it-uncensored-GGUF|*Q4_K_M*.gguf||dense|4|18|"
     "X |自訂 HuggingFace repo（手動輸入）||||||||"
 )
 
@@ -718,7 +720,7 @@ fn_hardware_info() {
     echo "  - Qwen3.6 27B Q4_K_M (~16GB)：NGL 可更高（Dense 36 層）"
     echo "    → turbo4: 128K ctx KV ≈ 1.8GB ✅"
     echo ""
-    echo "  - Gemma-4-27B Q4_K_M (~16GB)：Dense 46 層，Vision 模型"
+    echo "  - Gemma-4-26B-A4B Q4_K_M (~16GB)：MoE 46 層，Vision 模型"
     echo "    → turbo4: 64K ctx KV ≈ 2.5GB ✅，128K ctx KV ≈ 5.0GB ⚠️"
     echo "    → turbo3: 64K ctx KV ≈ 2.1GB ✅（建議配置）"
     echo ""

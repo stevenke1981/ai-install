@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-n# ── 載入共用函數庫 ─────────────────────────────────────────────
+# ── 載入共用函數庫 ─────────────────────────────────────────────
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/common.sh"
 # ================================================================
-# 宇宙主腦 · start-llama.cpp.sh  v1.6  (2026-04-24)
+# 宇宙主腦 · start-llama.cpp.sh  v2.0  (2026-04-27)
 # 功能：llama.cpp 完整一站式部署工具
 #       安裝/更新 · 未審查模型下載 · 智能啟動 · Hermes Agent
 #       CPU+GPU 分層 offload（讓主機可運行稍大模型）
@@ -318,13 +318,32 @@ fn_download_model() {
     fn_check_deps
     mkdir -p "$MODEL_DIR"
 
-    # 推薦模型清單（格式："顯示名稱|HF-Repo|建議檔名|最低VRAM_MB|說明"）
+    # 推薦模型清單（格式："顯示名稱|HF-Repo|建議檔名(部分比對)|最低VRAM_MB|說明"）
     declare -a MODEL_LIST=(
-        "Qwen3.5-9B Uncensored 🔥首選|HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive|Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q5_K_M.gguf|6700|8GB VRAM 全載，工具呼叫極穩，中文最強"
-        "Qwen3.5-35B-A3B MoE 🧠高智能|HauhauCS/Qwen3.5-35B-A3B-Uncensored-HauhauCS-Aggressive|Qwen3.5-35B-A3B-Q4_K_M.gguf|7800|8GB GPU + CPU/RAM 分層，35B 智能 3B 速度"
-        "Dolphin3.0-Llama3.1-8B 🐬零拒絕|cognitivecomputations/Dolphin3.0-Llama3.1-8B-GGUF|Dolphin3.0-Llama3.1-8B-Q5_K_M.gguf|5500|最徹底無審查，Coding 強"
-        "Gemma-4-E4B OBLITERATED 🎭創意角色|OBLITERATUS/gemma-4-E4B-it-OBLITERATED-GGUF|gemma-4-E4B-it-OBLITERATED-Q4_K_M.gguf|3500|Gemma-4 全面 Uncensored，創意最強"
+        # ── Gemma-4 系列（Google，支援 Vision 圖片輸入）─────────────────────────────
+        "Gemma-4-E4B 官方 ✨Vision 小模型|unsloth/gemma-4-E4B-it-GGUF|Q4_K_M.gguf|3000|官方 4B Vision，3GB VRAM 全載，速度最快，看圖超強"
+        "Gemma-4-E4B bartowski Q4 ✨備選量化|bartowski/gemma-4-E4B-it-GGUF|Q4_K_M.gguf|3000|bartowski 量化版，穩定可靠，含 mmproj"
+        "Gemma-4-E4B OBLITERATED 🎭無審查Vision|OBLITERATUS/gemma-4-E4B-it-OBLITERATED-GGUF|gemma-4-E4B-it-OBLITERATED-Q4_K_M.gguf|3500|Gemma-4 完全無審查，創意最強，3.5GB 全載"
+        "Gemma-4-E4B IQ4_NL 🗜️極致壓縮|unsloth/gemma-4-E4B-it-GGUF|IQ4_NL.gguf|2800|最小 4B 量化，2.8GB VRAM，品質仍優"
+        "Gemma-4-27B 官方 ✨Vision 大模型|unsloth/gemma-4-27b-it-GGUF|Q4_K_M.gguf|16000|官方 27B Vision，支援圖片，需 CPU 分層"
+        "Gemma-4-27B UD-Q4 ★最佳量化|unsloth/gemma-4-27b-it-GGUF|UD-Q4_K_XL|17000|Unsloth Dynamic 最佳量化，品質 > Q4_K_M"
+        "Gemma-4-27B UD-Q2 🗜️輕量版|unsloth/gemma-4-27b-it-GGUF|UD-Q2_K_XL|10000|超輕量 27B，10GB VRAM 可全載，有損量化"
+        "Gemma-4-27B bartowski Q4 ✨備選|bartowski/gemma-4-27b-it-GGUF|Q4_K_M.gguf|16000|bartowski 量化，穩定替代，含 Vision mmproj"
+        "Gemma-4-27B OBLITERATED 🔥無審查Vision|OBLITERATUS/gemma-4-27b-it-OBLITERATED-GGUF|gemma-4-27b-it-OBLITERATED-Q4_K_M.gguf|16000|27B 完全無審查，Vision 超強，創意無限制"
+        # ── Qwen3.6 系列（阿里，MoE+DeltaNet+Vision，--reasoning 思考模式）──────────
+        "Qwen3.6-27B UD-Q4 ✨官方Dense Vision|unsloth/Qwen3.6-27B-GGUF|UD-Q4_K_XL|18000|Dense 27B Vision，中文最強，--reasoning on/off"
+        "Qwen3.6-27B UD-Q2 🗜️輕量版|unsloth/Qwen3.6-27B-GGUF|UD-Q2_K_XL|10000|超輕量 27B，10GB 全載，中文能力仍強"
+        "Qwen3.6-35B-A3B HauhauCS ★未審查MoE|HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive|Q4_K_P|7800|35B MoE 未審查，8GB GPU+32GB RAM，--reasoning"
+        "Qwen3.6-35B-A3B LuffyTheFox ★Wasserstein未審查|LuffyTheFox/Qwen3.6-35B-A3B-Uncensored-Wasserstein-GGUF|Q4_K_P|7800|修復 SSM 張量漂移，品質最穩，零拒絕"
+        "Qwen3.6-35B-A3B Heretic ★無審查|llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-GGUF|Q4_K_M|7800|Heretic 版本，另一種無審查微調方式"
+        "Qwen3.6-35B-A3B LuffyTheFox Plus ★Plus版|LuffyTheFox/Qwen3.6-35B-A3B-Plus-Uncensored-Wasserstein-GGUF|Q4_K_P|7800|Plus 加強版 Wasserstein，更新對話指令遵循"
+        # ── Qwen3.5 系列（成熟穩定，中文首選）───────────────────────────────────────
+        "Qwen3.5-9B Uncensored 🔥中文首選|HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive|Q5_K_M|6700|8GB VRAM 全載，中文最強，工具呼叫穩"
         "Qwen3.5-14B Instruct ⚖️高智能|bartowski/Qwen3.5-14B-Instruct-GGUF|Qwen3.5-14B-Instruct-Q4_K_M.gguf|8000|14B 高智能，需 CPU 部分 offload"
+        "Qwen3.5-35B-A3B MoE 🧠大未審查|HauhauCS/Qwen3.5-35B-A3B-Uncensored-HauhauCS-Aggressive|Q4_K_M|7800|35B 智能 3B 速度，CPU+GPU 分層"
+        # ── 其他高品質未審查 ──────────────────────────────────────────────────────
+        "Dolphin3.0-Llama3.1-8B 🐬零拒絕|cognitivecomputations/Dolphin3.0-Llama3.1-8B-GGUF|Dolphin3.0-Llama3.1-8B-Q5_K_M.gguf|5500|最徹底無審查，Coding 強，英文優先"
+        # ── 自訂 ────────────────────────────────────────────────────────────────
         "自訂 HuggingFace Repo 🔧|_CUSTOM_||0|手動輸入任何 HF Repo 下載 GGUF"
     )
 
@@ -729,19 +748,32 @@ fn_start_server() {
 
     # ── 思考模式開關 ──────────────────────────────────────────
     local THINKING_MODE="on"
+    # 依模型類型決定控制方法：Qwen3.6 / Gemma-4 用 --reasoning，其他用 /no_think
+    local _mbn; _mbn=$(basename "$MODEL_PATH")
+    local _use_reasoning=false
+    [[ "$_mbn" =~ [Qq]wen3[._-]6|[Gg]emma-4 ]] && _use_reasoning=true
     echo ""
     read -rp "  啟用 <think> 思考模式（推理↑ 但速度↓）？[Y/n]：" THINK_ANS
     [ "${THINK_ANS,,}" = "n" ] && THINKING_MODE="off"
     if [ "$THINKING_MODE" = "off" ]; then
-        ok "思考模式已關閉（System Prompt 注入 /no_think）"
+        $_use_reasoning \
+            && ok "思考模式已關閉（--reasoning off，適用 Qwen3.6/Gemma-4）" \
+            || ok "思考模式已關閉（/no_think system prompt）"
     fi
     read -rp "  服務埠號 [Enter = 8080]：" USER_PORT
     local PORT="${USER_PORT:-8080}"
 
-    # ── 組合 system prompt（思考模式開關）───────────────────────
+    # ── 組合思考模式旗標（依模型類型）──────────────────────────
     local SYS_PROMPT_ARGS=()
+    local REASONING_ARGS=()
     if [ "$THINKING_MODE" = "off" ]; then
-        SYS_PROMPT_ARGS=(--system-prompt "/no_think\n你是一個實用的助手，請直接回答問題。")
+        if $_use_reasoning; then
+            REASONING_ARGS=(--reasoning off)
+        else
+            SYS_PROMPT_ARGS=(--system-prompt "/no_think\n你是一個實用的助手，請直接回答問題。")
+        fi
+    elif $_use_reasoning; then
+        REASONING_ARGS=(--reasoning on)
     fi
 
     # 組合 server 指令（使用陣列確保空格安全）
@@ -762,6 +794,7 @@ fn_start_server() {
         --top-p 0.95
     )
     [ "${#SYS_PROMPT_ARGS[@]}" -gt 0 ] && CMD+=("${SYS_PROMPT_ARGS[@]}")
+    [ "${#REASONING_ARGS[@]}" -gt 0 ]  && CMD+=("${REASONING_ARGS[@]}")
     [ -n "$MOE_EXTRA_FLAGS" ] && CMD+=($MOE_EXTRA_FLAGS)
     [ -n "$MMPROJ_FLAG" ] && CMD+=("$MMPROJ_FLAG" "$MMPROJ_GUESS")
     # llama-server 內建 Web UI，無需 --path 旗標
@@ -1280,17 +1313,23 @@ fn_hwinfo() {
     printf "  %-14s %s 個\n" "CPU 執行緒：" "$CPU_THREADS"
     echo ""
     echo -e "  ${BOLD}推薦模型（依 VRAM）：${NC}"
-    if (( GPU_VRAM_MB >= 10000 )); then
-        ok "≥ 10GB：Qwen3.5-14B Q5_K_M 全 GPU 載入"
-        ok "≥ 10GB：Qwen3.5-35B-A3B Q4 MoE 分層可能全 GPU"
+    if (( GPU_VRAM_MB >= 16000 )); then
+        ok "≥ 16GB：Gemma-4-27B Q4_K_M / Qwen3.6-27B UD-Q4 全 GPU + Vision"
+        ok "≥ 16GB：Qwen3.5-35B-A3B MoE 全 GPU 可能無需分層"
+    elif (( GPU_VRAM_MB >= 10000 )); then
+        ok "10–16GB：Qwen3.5-14B Q5_K_M 全 GPU"
+        ok "10–16GB：Gemma-4-27B UD-Q2 / Qwen3.6-27B UD-Q2 全 GPU"
+        info "10–16GB：Gemma-4-E4B（任意量化）全 GPU + Vision 輕鬆跑"
     elif (( GPU_VRAM_MB >= 6500 )); then
-        ok "7–10GB：Qwen3.5-9B Q5_K_M 全 GPU（首選）"
+        ok "7–10GB：Qwen3.5-9B Q5_K_M 全 GPU（中文首選）"
+        ok "7–10GB：Gemma-4-E4B Q4_K_M 全 GPU + Vision（只用 3GB）"
         info "7–10GB：Qwen3.5-35B-A3B MoE → CPU+GPU 分層（需 RAM ≥ 32GB）"
     elif (( GPU_VRAM_MB >= 4000 )); then
-        warn "4–7GB：建議 Dolphin-8B Q4 或 Gemma-4-E4B Q4"
-        info "4–7GB：Qwen3.5-9B Q3_K_M（部分 CPU 分層）"
+        ok "4–7GB：Gemma-4-E4B Q4_K_M 全 GPU + Vision（3GB）"
+        warn "4–7GB：Dolphin-8B Q4 或 Qwen3.5-9B Q3_K_M（部分 CPU 分層）"
     else
-        warn "無 GPU / VRAM < 4GB：純 CPU 模式，建議 Qwen3.5-9B Q3_K_M"
+        warn "無 GPU / VRAM < 4GB：純 CPU 模式，建議 Gemma-4-E4B IQ4_NL（最輕）"
+        info "無 GPU：Qwen3.5-9B Q3_K_M 亦可（較慢）"
     fi
     echo ""
     echo -e "  ${BOLD}CPU+GPU 分層原理：${NC}"
@@ -1317,8 +1356,8 @@ fn_hwinfo() {
 # ──────────────────────────────────────────────────────────────
 echo -e "${CYAN}"
 echo "╔══════════════════════════════════════════════════════════╗"
-echo "║    宇宙主腦 · start-llama.cpp.sh v1.7 (2026-04-25)    ║"
-echo "║  llama.cpp 一站式 · 未審查模型 · Hermes Agent 整合    ║"
+echo "║  宇宙主腦 · start-llama.cpp.sh v2.0 (2026-04-27)       ║"
+echo "║  Gemma-4/Qwen3.6/Qwen3.5/Dolphin · Vision · MCP      ║"
 echo "╚══════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 

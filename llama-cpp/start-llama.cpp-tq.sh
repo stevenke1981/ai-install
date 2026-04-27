@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-n# ── 載入共用函數庫 ─────────────────────────────────────────────
+# ── 載入共用函數庫 ─────────────────────────────────────────────
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/common.sh"
 # ────────────────────────────────────────────────────────────────────────────
-# start-tq.sh  v1.0  (2026-04-24)
+# start-llama.cpp-tq.sh  v2.0  (2026-04-27)
 # TurboQuant (TQ) — KV Cache 壓縮部署助手
 # Fork：TheTom/llama-cpp-turboquant  branch: feature/turboquant-kv-cache
 # ────────────────────────────────────────────────────────────────────────────
@@ -24,8 +24,8 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/common.sh"
 # ────────────────────────────────────────────────────────────────────────────
 
 # ─── 0. 設定區 ─────────────────────────────────────────────────────────────
-SCRIPT_VERSION="v1.2"
-SCRIPT_DATE="2026-04-24"
+SCRIPT_VERSION="v2.0"
+SCRIPT_DATE="2026-04-27"
 
 TQ_REPO="https://github.com/TheTom/llama-cpp-turboquant.git"
 TQ_BRANCH="feature/turboquant-kv-cache"
@@ -36,7 +36,7 @@ VERSION_FILE="$TQ_DIR/.tq-version"
 
 : "${MODEL_DIR:=$HOME/models}"
 MODELS_DIR="$MODEL_DIR"
-RUN_SCRIPT="$HOME/run-tq.sh"
+RUN_SCRIPT="$HOME/run-llama-tq.sh"
 HFCLI=""
 
 # ─── 1. 色彩 / 輸出工具 ────────────────────────────────────────────────────
@@ -220,6 +220,17 @@ declare -a MODEL_CATALOG=(
     "9 |[未審查]  HauhauCS Aggressive IQ3_M  輕量  (~15GB)|HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive|*IQ3_M*.gguf |mmproj-Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-f16.gguf|moe|15|40|"
     "A |[未審查+] LuffyTheFox Wasserstein Q4_K_P  (~23GB)|LuffyTheFox/Qwen3.6-35B-A3B-Uncensored-Wasserstein-GGUF|*Q4_K_P*.gguf|mmproj-Qwen3.6-35B-A3B-Uncensored.f16.gguf|moe|23|40|"
     "B |[未審查]  Heretic (llmfan46)  Q4_K_M      (~21GB)|llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-GGUF|*Q4_K_M*.gguf|Qwen3.6-35B-A3B-mmproj-BF16.gguf|moe|21|40|"
+    # ── Gemma-4 系列（Google，Dense，支援 Vision，TQ 長上下文效益顯著）──────────
+    "C |[官方] Gemma-4-27B UD-Q4_K_XL ★推薦 (~17GB)|unsloth/gemma-4-27b-it-GGUF|*UD-Q4_K_XL*.gguf|mmproj-BF16.gguf|dense|17|46|"
+    "D |[官方] Gemma-4-27B Q4_K_M      通用  (~16GB)|unsloth/gemma-4-27b-it-GGUF|*Q4_K_M*.gguf    |mmproj-BF16.gguf|dense|16|46|"
+    "E |[官方] Gemma-4-27B UD-Q2_K_XL  輕量  (~10GB)|unsloth/gemma-4-27b-it-GGUF|*UD-Q2_K_XL*.gguf|mmproj-BF16.gguf|dense|10|46|"
+    "F |[未審查★] Gemma-4-27B OBLITERATED Q4_K_M (~16GB)|OBLITERATUS/gemma-4-27b-it-OBLITERATED-GGUF|*Q4_K_M*.gguf||dense|16|46|"
+    "G |[官方] Gemma-4-E4B UD-Q4_K_XL  ★推薦  (~4GB)|unsloth/gemma-4-E4B-it-GGUF|*UD-Q4_K_XL*.gguf|mmproj-BF16.gguf|dense|4|18|"
+    "H |[官方] Gemma-4-E4B Q4_K_M       通用   (~4GB)|unsloth/gemma-4-E4B-it-GGUF|*Q4_K_M*.gguf    |mmproj-BF16.gguf|dense|4|18|"
+    "I |[官方] Gemma-4-E4B IQ4_NL       極輕   (~3GB)|unsloth/gemma-4-E4B-it-GGUF|*IQ4_NL*.gguf    |mmproj-BF16.gguf|dense|3|18|"
+    "J |[未審查★] Gemma-4-E4B OBLITERATED Q4_K_M (~4GB)|OBLITERATUS/gemma-4-E4B-it-OBLITERATED-GGUF|*Q4_K_M*.gguf||dense|4|18|"
+    "K |[備選] bartowski Gemma-4-27B Q4_K_M   (~16GB)|bartowski/gemma-4-27b-it-GGUF|*Q4_K_M*.gguf|mmproj-gemma-4-27b*.gguf|dense|16|46|"
+    "L |[備選] bartowski Gemma-4-E4B Q4_K_M    (~4GB)|bartowski/gemma-4-E4B-it-GGUF|*Q4_K_M*.gguf|mmproj-gemma-4-E4B*.gguf|dense|4|18|"
     "X |自訂 HuggingFace repo（手動輸入）||||||||"
 )
 
@@ -564,10 +575,10 @@ fn_start_server() {
     read -rp "  確認啟動？[Y/n]：" CONFIRM
     [ "${CONFIRM,,}" = "n" ] && { warn "取消"; return 0; }
 
-    # 生成 run-tq.sh（直接用 -m LOCAL_PATH，不需聯網）
+    # 生成 run-llama-tq.sh（直接用 -m LOCAL_PATH，不需聯網）
     {
         echo '#!/usr/bin/env bash'
-        echo "# run-tq.sh — 自動生成 by start-tq.sh ${SCRIPT_VERSION}"
+        echo "# run-llama-tq.sh — 自動生成 by start-llama.cpp-tq.sh ${SCRIPT_VERSION}"
         echo "# 模型：$MODEL_NAME"
         echo "# 生成：$(date '+%Y-%m-%d %H:%M:%S')"
         echo "# TQ：--cache-type-k ${TQ_CACHE_K}  --cache-type-v ${TQ_CACHE_V}"
@@ -699,13 +710,20 @@ fn_hardware_info() {
 
     echo ""
     echo -e "  ${CYAN}💡 RTX 3060 12GB 實用建議：${NC}"
-    echo "  - 35B-A3B Q4_K_P (~23GB)：-ngl 19 -ot ffn_exps=CPU"
+    echo "  - Qwen3.6 35B-A3B Q4_K_P (~23GB)：-ngl 19 -ot ffn_exps=CPU"
     echo "    → q8_0:   64K ctx 不可行（KV 超 VRAM）"
     echo "    → turbo4: 64K ctx KV ≈ 1.4GB ✅，128K ctx KV ≈ 2.8GB ✅"
     echo "    → turbo3: 256K ctx KV ≈ 2.7GB ✅（極致長上下文）"
     echo ""
-    echo "  - 27B Q4_K_M (~15GB)：NGL 可更高"
-    echo "    → turbo4: 128K ctx KV ≈ 1.8GB ✅（27B，36 層）"
+    echo "  - Qwen3.6 27B Q4_K_M (~16GB)：NGL 可更高（Dense 36 層）"
+    echo "    → turbo4: 128K ctx KV ≈ 1.8GB ✅"
+    echo ""
+    echo "  - Gemma-4-27B Q4_K_M (~16GB)：Dense 46 層，Vision 模型"
+    echo "    → turbo4: 64K ctx KV ≈ 2.5GB ✅，128K ctx KV ≈ 5.0GB ⚠️"
+    echo "    → turbo3: 64K ctx KV ≈ 2.1GB ✅（建議配置）"
+    echo ""
+    echo "  - Gemma-4-E4B Q4_K_M (~4GB)：Dense 18 層，Vision 模型，VRAM 幾乎全空"
+    echo "    → turbo4/turbo3: 256K ctx KV < 1GB ✅（長文最佳選擇）"
     echo ""
     echo -e "  ${YELLOW}⚠️  KV Cache 佔用 VRAM；模型層同樣佔 VRAM → 需加總計算${NC}"
     echo "     建議：先選 turbo4 @ 64K 測試穩定性，再逐步加大 context"
@@ -839,9 +857,9 @@ fn_main_menu() {
         echo ""
         echo -e "${CYAN}"
         echo "╔══════════════════════════════════════════════════════════════╗"
-        echo "║  TurboQuant 部署助手 · start-tq.sh ${SCRIPT_VERSION} (${SCRIPT_DATE})   ║"
+        echo "║  TurboQuant 部署助手 · start-llama.cpp-tq.sh ${SCRIPT_VERSION}             ║"
         echo "║  KV Cache 壓縮：turbo3(3.5bit/5x) / turbo4(4.25bit/4x)      ║"
-        echo "║  Fork：TheTom/llama-cpp-turboquant                           ║"
+        echo "║  Gemma-4 / Qwen3.6 / 35B-A3B · 長上下文 64K-256K            ║"
         echo "╚══════════════════════════════════════════════════════════════╝"
         echo -e "${NC}"
         echo -e "  GPU：${GPU_NAME}  VRAM：${GPU_VRAM_MB}MB  RAM：${RAM_MB}MB  CPU：${CPU_THREADS}T"
@@ -854,7 +872,7 @@ fn_main_menu() {
         echo ""
         echo "  📋 主選單："
         echo "   A) 📦 安裝 / 更新 TurboQuant Fork（TheTom/llama-cpp-turboquant）"
-        echo "   B) ⬇️  下載 Qwen3.6 模型（官方 Unsloth + 未審查變體）"
+        echo "   B) ⬇️  下載模型（Gemma-4 / Qwen3.6 官方 + 未審查，1-L 共 14 款）"
         echo "   C) ▶️  啟動 TurboQuant llama-server（64K~256K 長上下文）"
         echo "   D) 🔍 版本更新查詢"
         echo "   F) 🖥️  硬體摘要與 TurboQuant 壓縮效益試算"
@@ -895,6 +913,6 @@ fn_main_menu
 # | v1.0  | 2026-04-24 | 初始建立：TurboQuant fork 安裝、KV Cache 模式選單（turbo3/4） |
 # |       |            | Context 選單（32K/64K/128K/256K）+ VRAM 估算               |
 # |       |            | NGL 分層（MoE/Dense）、--reasoning on/off                   |
-# |       |            | 生成 run-tq.sh（-m LOCAL_PATH，不需聯網）                  |
+# |       |            | 生成 run-llama-tq.sh（-m LOCAL_PATH，不需聯網）                  |
 # |       |            | 硬體摘要含 KV VRAM 對照表、MCP/Open WebUI 整合              |
 # ────────────────────────────────────────────────────────────────────────────
